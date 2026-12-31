@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html ng-app="fontcutterApp" lang="en">
+<html lang="en">
 <head>
 	<meta charset="ISO-8859-1">
 	<title>fontcutter</title>
@@ -7,8 +7,8 @@
 	<link rel="stylesheet" href="css/custom.css">
 </head>
 
-<body id="body" ng-controller="fontcutterCtrl">
-	<div class="container">
+<body id="body">
+	<div class="container-fluid">
 
 		<a href="https://github.com/fabienbk/fontcutter"><img style="position: absolute; top: 0; left: 0; border: 0;" src="https://camo.githubusercontent.com/c6286ade715e9bea433b4705870de482a654f78a/68747470733a2f2f73332e616d617a6f6e6177732e636f6d2f6769746875622f726962626f6e732f666f726b6d655f6c6566745f77686974655f6666666666662e706e67" alt="Fork me on GitHub" data-canonical-src="https://s3.amazonaws.com/github/ribbons/forkme_left_white_ffffff.png"></a>
 
@@ -19,75 +19,61 @@
 			</div>
 			<ul class="nav navbar-nav">
 				
-				<form class="navbar-form navbar-left" role="search"><input type="file" id="imageLoader" name="imageLoader" class="filestyle" data-classButton="btn btn-success" data-input="false" data-buttonText=" Open an image" data-classIcon="glyphicon glyphicon-folder-open" ng-model="fileName"></form>
+				<form class="navbar-form navbar-left" role="search"><input type="file" id="imageLoader" name="imageLoader" class="filestyle" data-classButton="btn btn-success" data-input="false" data-buttonText=" Open an image" data-classIcon="glyphicon glyphicon-folder-open"></form>
 			</ul>
 		</div>
 
-		<!-- ***************************************** Jumbotron ***************************************** -->
-		<div class="jumbotron text-center" id="jumbotron">
-			
-			<div id="jumbotext">
-				<h1>FontCutter</h1>						
-				<p class="lead">A small tool to create angelcode <a href="http://www.angelcode.com/products/bmfont/doc/file_format.html">fnt files</a>, when you already have a <a href="https://www.google.com/search?q=bitmap+font+image">bitmap font image</a>, for using it into Unity, libGDX and plenty other game engines. <a href="http://fbksoft.com/easy-angelcode-generation-from-existing-bitmaps/">Blog post here.</a></p>				
-			</div>
-		</div>
-
-		<div id="canvas-container" style="display:none;" class="text-center">
-			<canvas id="imageCanvas"></canvas>
-		</div> 
+		<div class="row">
+			<!-- ***************************************** Image and settings ***************************************** -->
+			<div class="col-md-6">
+				<div id="canvas-container" style="display:none;" class="text-center">
+					<canvas id="imageCanvas"></canvas>
+				</div> 
 		
-		<ul class="nav nav-pills"  id="tabs" >
-			<li class="active"><a href="#fixedFontTab" data-toggle="tab">Font Settings</a></li>
-			<li class="disabled"><a href="#previewTab" data-toggle="tab" onclick="generatePreview();">Preview</a></li>
-			<li class="disabled"><a href="#outputTab" data-toggle="tab"  onclick="generateOutput();">Ouput</a></li>
-		</ul>
-
-
-		<!-- Tab panes -->
-		<div class="tab-content">
-			<div id="fixedFontTab" class="tab-pane active"> 
 				<div class="row row-padded">
-					<div class="col-xs-1">
-						<label for="output-fnt">FNT Output</label>
-						<input type="radio" name="outputType" ng-model="outputXML" ng-value="false" />
+					<div class="col-xs-3">
+						<label for="charWidth">Char Width </label>
+						<input class="form-control" name="width" type="number" min="1" step="1" id="charWidth" value="32" autocomplete="off" /> 
 					</div>
-					<div class="col-xs-1">
-						<label for="output-xml">XML Output</label>
-						<input type="radio" name="outputType" ng-model="outputXML" ng-value="true" />
+					<div class="col-xs-3">
+						<label for="charHeight">Char Height </label>
+						<input class="form-control" type="number" min="1" step="1" id="charHeight" value="32" autocomplete="off" /> 				
 					</div>
-				</div>
-				<div class="row row-padded">
-					<div class="col-xs-1">
-						<label for="width">Char Width </label>
-						<input class="form-control" name="width" type="number" min="1" step="1" ng-model="charWidth" /> 
-					</div>
-					<div class="col-xs-1">
-						<label for="height">Char Height </label>
-						<input class="form-control" type="number" min="1" step="1"  ng-model="charHeight" /> 				
-					</div>
-					<div class="col-xs-1">
+					<div class="col-xs-3">
 						<label for="linenumber">Text Lines</label>
-						<input class="form-control" id="linenumber" ng-model="lineNumber" type="number" min="1" step="1" value="2" ng-change="onLineNumberChange()" />
-					</div>
-
-					<div class="col-xs-1">
-						<label for="height">Top Padding </label>
-						<input class="form-control" type="number" min="0" step="1"  ng-model="topPadding" /> 				
-					</div>
-					<div class="col-xs-1">
-						<label for="height">Bottom Padding </label>
-						<input class="form-control" type="number" min="0" step="1"  ng-model="bottomPadding" /> 				
-					</div>
-					<div class="col-xs-1">
-						<label for="height">Left Padding </label>
-						<input class="form-control" type="number" min="0" step="1"  ng-model="leftPadding" /> 				
-					</div>
-					<div class="col-xs-1">
-						<label for="height">Right Padding </label>
-						<input class="form-control" type="number" min="0" step="1"  ng-model="rightPadding" /> 				
+						<input class="form-control" id="linenumber" type="number" min="1" step="1" value="3" autocomplete="off" />
 					</div>
 				</div>
-				
+				<div class="row row-padded">
+					<div class="col-xs-3">
+						<label for="topPadding">Top Padding </label>
+						<input class="form-control" type="number" min="0" step="1" id="topPadding" value="0" autocomplete="off" /> 				
+					</div>
+					<div class="col-xs-3">
+						<label for="bottomPadding">Bottom Padding </label>
+						<input class="form-control" type="number" min="0" step="1" id="bottomPadding" value="0" autocomplete="off" /> 				
+					</div>
+					<div class="col-xs-3">
+						<label for="leftPadding">Left Padding </label>
+						<input class="form-control" type="number" min="0" step="1" id="leftPadding" value="0" autocomplete="off" /> 				
+					</div>
+					<div class="col-xs-3">
+						<label for="rightPadding">Right Padding </label>
+						<input class="form-control" type="number" min="0" step="1" id="rightPadding" value="0" autocomplete="off" /> 				
+					</div>
+				</div>
+				<div class="row row-padded">
+					<div class="col-xs-3">
+						<label for="letterSpacing">Letter Spacing</label>
+						<input class="form-control" type="number" step="1" id="letterSpacing" value="1" autocomplete="off" disabled />
+					</div>
+					<div class="col-xs-9">
+						<div class="checkbox auto-width">
+							<label for="autoWidth"><input type="checkbox" id="autoWidth" autocomplete="off" /> Automatic character widths</label>
+						</div>
+					</div>
+				</div>
+		
 				<table class="table" id="lineTable">
 					<thead>
 						<tr>
@@ -95,35 +81,50 @@
 							<th>List of glyphs</th>
 						</tr>
 					</thead>
-					<tbody>					
-						<tr ng-repeat="line in lineData">
-							<td width="20"><span>{{line.line}}</span></td>
-							<td><input class="form-control" type="text" value="{{line.glyphs}}" ng-model="line.glyphs"/></td>
-						</tr>
-					</tbody>
-				</table>			
-				
-			</div>
-
-			<div id="previewTab" class="tab-pane">				
-				<table class="table" id="previewTable">					
+					<tbody></tbody>
 				</table>
 			</div>
 
-			<div id="outputTab" class="tab-pane">
-				<textarea name="output" id="output" class="form-control" rows="40"></textarea>
-			</div> 
-		</div><!-- /tabContent -->
+			<!-- ***************************************** Preview and output ***************************************** -->
+			<div class="col-md-6">
+				<h4>Preview</h4>
+				<p id="previewHint" class="text-muted">Open an image to see the preview and output.</p>
+				<div id="results" style="display:none;">
+					<div id="preview">
+						<table class="table" id="previewTable">
+						</table>
+					</div>
+
+					<div class="form-group">
+						<label for="testText">Test your font</label>
+						<input class="form-control" type="text" id="testText" value="FontCutter is so edgy" autocomplete="off" />
+						<div id="testRendering"><canvas id="testCanvas"></canvas></div>
+						<p id="missingGlyphs" class="text-muted"></p>
+					</div>
+
+					<ul class="nav nav-tabs" id="tabs">
+						<li class="active"><a href="#fntOutputTab" data-toggle="tab">FNT Output</a></li>
+						<li><a href="#xmlOutputTab" data-toggle="tab">XML Output</a></li>
+					</ul>
+					<div class="tab-content">
+						<div id="fntOutputTab" class="tab-pane active">
+							<textarea id="fntOutput" class="form-control" rows="20"></textarea>
+						</div>
+						<div id="xmlOutputTab" class="tab-pane">
+							<textarea id="xmlOutput" class="form-control" rows="20"></textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 
 	</div>
 
 
-	<script src="js/jquery-1.11.1.min.js"></script>	
+	<script src="js/jquery-3.7.1.min.js"></script>	
 	<script src="js/bootstrap.min.js"></script>
 	<script src="js/bootstrap-filestyle.min.js"></script>		
-
-
-	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.3.0-beta.8/angular.min.js"></script>		
+	<script src="js/example.js"></script>
 	<script src="js/fontcutter.js"></script>
 </body>
 

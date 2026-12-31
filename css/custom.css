@@ -38,4 +38,18 @@
 }
 
 
+/* Large images and long lines scroll instead of overflowing their column */
+#canvas-container, #preview, #testRendering {
+	overflow-x: auto;
+}
+
+#testRendering {
+	margin-top: 10px;
+}
+
+/* Lines the checkbox up with the input next to it */
+.auto-width {
+	margin-top: 32px;
+}
+
 textarea { resize:vertical; }
