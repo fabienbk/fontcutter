@@ -102,26 +102,31 @@ CanvasManager.prototype.refreshCanvas = function() {
   this.ctx.clearRect (0, 0, image.width, image.height);
   this.ctx.drawImage(image, 0, 0);
     
-  var i = 0;
-  var origX = 0;
-  var origY = 0;
-  var glyphsNumber = 0;
-  for (i = 0; i < angularScope.lineData.length; i++) {
-    var lineData = angularScope.lineData[i];
-    origX = 0;    
-    origY = i * angularScope.charHeight;
-    glyphsNumber = lineData.glyphs.length;
+  var charWidth = angularScope.charWidth;
+  var charHeight = angularScope.charHeight;
 
-    this.line(origX, origY, glyphsNumber * angularScope.charWidth, origY, "#aaa");
+  var lines = getFittingLines(angularScope);
 
-    for (var j = 0; j < glyphsNumber + 1; j++) {    
-      this.line(origX + j * angularScope.charWidth, origY, origX + j * angularScope.charWidth, origY + angularScope.charHeight, "#aaa");
-    };
-  };
-  
-  origY = (i+1) * angularScope.charHeight;  
-  this.line(0, origY, glyphsNumber * angularScope.charWidth, origY, "#aaa");
+  // Keep the closing lines visible when the grid ends exactly on the image edge
+  var maxX = image.width - 1;
+  var maxY = image.height - 1;
 
+  for (var i = 0; i < lines.length; i++) {
+    var columns = lines[i].length;
+    var top = i * charHeight;
+    var bottom = Math.min(top + charHeight, maxY);
+    var right = Math.min(columns * charWidth, maxX);
+
+    if (columns === 0) continue;
+
+    this.line(0, top, right, top, "#aaa");
+    this.line(0, bottom, right, bottom, "#aaa");
+
+    for (var j = 0; j <= columns; j++) {
+      var x = Math.min(j * charWidth, maxX);
+      this.line(x, top, x, bottom, "#aaa");
+    }
+  }
 };
 
 CanvasManager.prototype.line = function(sx, sy, ex, ey, style) {
@@ -132,29 +137,38 @@ CanvasManager.prototype.line = function(sx, sy, ex, ey, style) {
     this.ctx.stroke();
 }
 
+/* Returns the glyphs of each line, leaving out those whose cell doesn't fit entirely inside the image */
+function getFittingLines($scope) {
+  var maxColumns = Math.floor(image.width / $scope.charWidth);
+  var maxRows = Math.floor(image.height / $scope.charHeight);
+
+  return $scope.lineData.slice(0, maxRows).map(function(lineData) {
+    return lineData.glyphs.slice(0, maxColumns);
+  });
+}
+
 function generatePreview() {
   var $scope = angular.element($("#body")).scope();
+  var lines = getFittingLines($scope);
   
   var canvasArray = [];
 
   var table = $('#previewTable');
   table.empty();
   var content = "";
-  for (var i = 0; i < $scope.lineData.length; i++) {
+  for (var i = 0; i < lines.length; i++) {
     content += "<tr>";
-    var lineDataEntry = $scope.lineData[i];
-    for (var j = 0; j < lineDataEntry.glyphs.length; j++) {
+    for (var j = 0; j < lines[i].length; j++) {
       var canvasId = "canvas_"+i+"_"+j;
-      content += "<td><div>"+lineDataEntry.glyphs[j]+"</div><canvas class='preview-canvas' id='"+canvasId+"' width='"+$scope.charWidth+"' height='"+$scope.charHeight+"' /></td>";
+      content += "<td><div>"+lines[i][j]+"</div><canvas class='preview-canvas' id='"+canvasId+"' width='"+$scope.charWidth+"' height='"+$scope.charHeight+"' /></td>";
     }
     content += "</tr>";
   }
 
   table.append(content);
 
-  for (var i = 0; i < $scope.lineData.length; i++) {
-    var lineDataEntry = $scope.lineData[i];
-    for (var j = 0; j < lineDataEntry.glyphs.length; j++) {
+  for (var i = 0; i < lines.length; i++) {
+    for (var j = 0; j < lines[i].length; j++) {
       var canvasId = "canvas_"+i+"_"+j;
       var canvas = document.getElementById(canvasId);
       var ctx = canvas.getContext('2d');
@@ -177,6 +191,7 @@ function  generateOutput() {
 }
 
 function generateXMLOutput($scope) {
+  var lines = getFittingLines($scope);
   var EOL = "\n";
   var TAB = "\t";
   var output = '<?xml version="1.0"?>'+EOL;
@@ -185,8 +200,8 @@ function generateXMLOutput($scope) {
   var padding = [$scope.topPadding, $scope.rightPadding, $scope.bottomPadding, $scope.leftPadding].join();
 
   var count = 0;
-  for (var i = 0; i <  $scope.lineData.length; i++) {
-    count += $scope.lineData[i].glyphs.length;
+  for (var i = 0; i <  lines.length; i++) {
+    count += lines[i].length;
   };
 
   output += '<font>'+EOL;
@@ -197,9 +212,9 @@ function generateXMLOutput($scope) {
   output += TAB + '</pages>'+EOL;
   output += TAB + '<chars count="'+count+'">'+EOL;
 
-  for(var line=0; line < $scope.lineData.length; line++) {
-    for (var i = 0; i < $scope.lineData[line].glyphs.length; i++) {
-      var character = $scope.lineData[line].glyphs[i];      
+  for(var line=0; line < lines.length; line++) {
+    for (var i = 0; i < lines[line].length; i++) {
+      var character = lines[line][i];      
       var width = $scope.charWidth;
       var height = $scope.charHeight;
       var x = i*width;
@@ -215,6 +230,7 @@ function generateXMLOutput($scope) {
 }
 
 function generateFNTOutput($scope) {
+  var lines = getFittingLines($scope);
   var output = "";
   var EOL = "\n";
 
@@ -222,8 +238,8 @@ function generateFNTOutput($scope) {
   var padding = [$scope.topPadding, $scope.rightPadding, $scope.bottomPadding, $scope.leftPadding].join();
 
   var count = 0;
-  for (var i = 0; i <  $scope.lineData.length; i++) {
-    count += $scope.lineData[i].glyphs.length;
+  for (var i = 0; i <  lines.length; i++) {
+    count += lines[i].length;
   };
     
 
@@ -232,9 +248,9 @@ function generateFNTOutput($scope) {
   output += "page id=0 file=\""+fileName.name+"\""+EOL;
   output += "chars count="+count+EOL;
 
-  for(var line=0; line < $scope.lineData.length; line++) {
-    for (var i = 0; i < $scope.lineData[line].glyphs.length; i++) {
-      var character = $scope.lineData[line].glyphs[i];      
+  for(var line=0; line < lines.length; line++) {
+    for (var i = 0; i < lines[line].length; i++) {
+      var character = lines[line][i];      
       var width = $scope.charWidth;
       var height = $scope.charHeight;
       var x = i*width;
