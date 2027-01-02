@@ -79,7 +79,7 @@ function renderLineTable() {
     input.type = 'text';
     input.value = lineData.glyphs;
     input.addEventListener('input', function() {
-      lineData.glyphs = input.value.trim();
+      lineData.glyphs = input.value;
       canvasManager.refresh();
     });
     row.insertCell().appendChild(input);
@@ -299,7 +299,9 @@ function generatePreview(lines) {
     content += "<tr>";
     for (var j = 0; j < lines[i].length; j++) {
       var canvasId = "canvas_"+i+"_"+j;
-      content += "<td><div>"+lines[i][j].character+"</div><canvas class='preview-canvas' id='"+canvasId+"' width='"+lines[i][j].width+"' height='"+settings.charHeight+"'></canvas></td>";
+      // A plain space would collapse the label and misalign the glyph below it
+      var label = lines[i][j].character === ' ' ? '&nbsp;' : lines[i][j].character;
+      content += "<td><div>"+label+"</div><canvas class='preview-canvas' id='"+canvasId+"' width='"+lines[i][j].width+"' height='"+settings.charHeight+"'></canvas></td>";
     }
     content += "</tr>";
   }
